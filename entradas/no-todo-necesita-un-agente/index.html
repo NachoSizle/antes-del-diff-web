@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>No todo lo repetible merece un agente · Antes del diff</title><meta name="description" content="Empecé automatizando con n8n, Make y Zapier. Acabé creando un MCP. Lo que más me interesa de ese salto es qué decidí dejar fuera del modelo."><link rel="stylesheet" href="/antes-del-diff-web/_astro/Layout.BVnr0uMi.css"></head> <body> <a class="skip" href="#contenido">Saltar al contenido</a> <header class="mast wrap"> <a class="brand" href="/antes-del-diff-web/"><span class="mark" aria-hidden="true">∴</span> Antes del diff</a> <nav aria-label="Principal"> <a href="/antes-del-diff-web/#archivo">Entradas</a> <a href="/antes-del-diff-web/#nota-editorial">Sobre el blog</a> </nav> </header>  <main id="contenido"> <article class="wrap story"> <a href="/antes-del-diff-web/#archivo" class="back">← Todas las entradas</a> <header> <p class="label">N.º 01 / Oficio / 11 min</p>  <h1>No todo lo repetible merece un agente</h1> <p class="dek">Empecé automatizando con n8n, Make y Zapier. Acabé creando un MCP. Lo que más me interesa de ese salto es qué decidí dejar fuera del modelo.</p> <p class="byline">Nacho Martínez · <time datetime="2026-12-05">5 de diciembre de 2026</time></p> </header> <div class="prose"><p>«La ficha de este cliente sigue incompleta; arréglala». Leída deprisa, parece una instrucción razonable para un agente. Leída despacio, no dice qué cliente es, qué falta, dónde encontrar el dato ni quién responde si se escribe en la ficha equivocada. Un modelo puede hacer que todo eso parezca resuelto en una sola frase. La deuda no desaparece: pasa al equipo que tiene que revisar qué ocurrió.</p>
+<p>Empecé resolviendo trabajo repetitivo con n8n, Make y Zapier. Más tarde, en un proyecto de trabajo, construí un MCP que permitía al asistente consultar herramientas conectadas a servicios y APIs que ya existían. Lo fácil sería contar esto como una escalera: primero automatizaciones, luego agentes, y todo lo anterior a la papelera. No es lo que aprendí. Me sigue interesando el lugar donde termina la interpretación del asistente y empieza una operación de la que alguien tiene que hacerse cargo.</p>
+<p>El caso de la ficha que voy a usar aquí es ficticio. No reproduce sistemas, datos ni decisiones de una empresa. Me sirve para enseñar qué conservaría de una automatización antes de darle un sitio al agente.</p>
+<h2 id="la-decisión-que-tomaría-antes-de-tocar-el-código">La decisión que tomaría antes de tocar el código</h2>
+<p>Pondría encima de la mesa dos preguntas. <strong>¿Qué parte es difícil porque viene expresada en lenguaje humano? ¿Qué parte es difícil porque equivocarse cuesta trabajo?</strong> En la primera puede ayudar un modelo. En la segunda, darle más libertad no suele resolver el problema.</p>
+<p>Supongamos que en un panel hay dos empresas que el equipo llama «Norte»: Norte Montajes y Norte Eventos. En una falta la referencia de facturación y, en la otra, el campo obligatorio está completo. La persona que escribió el mensaje tiene a ambas en su lista. Quizá al decir «la ficha» se refiere a la última que abrió. Quizá recuerda haber visto un aviso esta mañana. Desde fuera del panel, ninguna de las dos pistas está disponible.</p>
+<p>Una demostración rápida podría elegir Norte Montajes porque tiene un hueco. Es una conjetura perfectamente defendible como siguiente pregunta. Es una mala base para escribir. Que sea la única ficha incompleta no demuestra que sea la ficha que la persona tiene en mente; también puede que, para ella, «incompleta» signifique que falta un dato de contacto y no uno de facturación.</p>
+<p>En vez de decirle «nunca te equivoques», separaría el flujo en tres operaciones observables: <strong>localizar, comprobar y modificar</strong>. Así puedo probar cada decisión aunque la interfaz termine pareciendo una conversación fluida.</p>
+<h2 id="1-localizar-la-pregunta-es-parte-del-trabajo">1. Localizar: la pregunta es parte del trabajo</h2>
+<p>Permitiría al asistente buscar candidatas entre las fichas que esa persona puede consultar. Devolvería solo lo necesario para distinguirlas: nombre visible, identificador y, si ayuda, ciudad o responsable. No hace falta copiar la ficha entera al contexto para responder «¿cuál de estas dos?».</p>
+<p>Si hay una referencia inequívoca que viene del propio panel, la paso de forma estructurada a la consulta. Si la identidad sale de una interpretación y la búsqueda devuelve dos coincidencias, quiero una pregunta concreta: «¿Norte Montajes o Norte Eventos?». Decir «¿puedes darme más información?» desplaza todo el trabajo al usuario. Elegir sin preguntar desplaza el riesgo al mismo usuario, solo que después.</p>
+<p>En este punto el modelo aporta algo útil: puede reconocer que «Norte» es una mención incompleta y explicar qué dato sirve para continuar. La herramienta aporta otra cosa: una búsqueda limitada a los resultados que la persona tiene permiso para ver. El nombre que devuelve el modelo no es un permiso ni un sustituto de esa búsqueda.</p>
+<p>También separaría cero coincidencias de un servicio caído. «No hay ninguna ficha» y «no he podido consultar el panel» pueden acabar en la misma celda vacía si la herramienta devuelve solo una lista. En el primer caso pediría otra referencia; en el segundo no pediría a la persona que vuelva a escribir el nombre ni propondría crear la ficha. Un error temporal no debe parecer evidencia de que no existe.</p>
+<h2 id="2-comprobar-si-hay-una-regla-ejecútala">2. Comprobar: si hay una regla, ejecútala</h2>
+<p>Cuando sé que es Norte Montajes, usaría una comprobación que ya entienda el contrato del sistema. Si la referencia de facturación es obligatoria, el servicio puede devolver <code>missing: ["billingReference"]</code>. No necesito que el agente lea un formulario y deduzca qué campos son obligatorios por los asteriscos de una captura.</p>
+<p>Aquí está el tipo de límite que prefiero:</p>
+<table>
+<thead>
+<tr>
+<th align="left">Pregunta</th>
+<th align="left">Quién puede contestarla</th>
+<th align="left">Qué acepto como respuesta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">¿Qué puede querer decir «Norte»?</td>
+<td align="left">El agente, a partir de resultados autorizados.</td>
+<td align="left">Una referencia inequívoca o una pregunta que distinga candidatas.</td>
+</tr>
+<tr>
+<td align="left">¿Le falta un campo obligatorio a esta ficha?</td>
+<td align="left">La comprobación del sistema, con la regla vigente.</td>
+<td align="left">El nombre del campo y el estado de la ficha consultada.</td>
+</tr>
+<tr>
+<td align="left">¿Cuál es el valor correcto?</td>
+<td align="left">Una fuente admitida para ese dato o la persona responsable.</td>
+<td align="left">Un valor con procedencia; si no existe, queda pendiente.</td>
+</tr>
+<tr>
+<td align="left">¿Se puede cambiar ahora?</td>
+<td align="left">El sistema que aplica el cambio y verifica autorización y vigencia.</td>
+<td align="left">Una confirmación del cambio o un rechazo explícito.</td>
+</tr>
+</tbody>
+</table>
+<p>Dejaría al agente hacer de traductor, no de legislador: que convierta <code>billingReference</code> en «referencia de facturación», pero que no decida que un campo parecido es suficiente. Y le pediría que diga si su diagnóstico viene de una respuesta del servicio o de una hipótesis que todavía no ha podido comprobar. Una respuesta bien escrita no me permite distinguir esas dos cosas si quien la redacta no las separa.</p>
+<p>Algo parecido ocurre con la fuente. Imagino que alguien escribe en una nota libre «la referencia suele coincidir con el número del pedido». Esa frase puede orientar una búsqueda; no la usaría sola para completar un campo de facturación. En cambio, si una integración aprobada da la referencia vinculada a esa ficha, puedo enseñarla en la propuesta. La diferencia no es si el texto suena sensato. Es si la organización acepta ese origen como fuente para este cambio.</p>
+<h2 id="3-modificar-enseñar-el-cambio-antes-de-aplicarlo">3. Modificar: enseñar el cambio antes de aplicarlo</h2>
+<p>Para una primera versión separaría la consulta y la modificación. El agente puede presentar una propuesta: la ficha exacta, el campo, el valor anterior, el valor nuevo y de dónde viene. Si falta un dato, la propuesta dice «pendiente» y no emite una escritura.</p>
+<p>La confirmación tiene que corresponder a esa propuesta concreta. Un «sí» genérico al inicio del chat no aprueba cualquier cambio que aparezca cinco mensajes después. Si mientras tanto llega una referencia diferente o cambia el identificador de la ficha, quiero una propuesta nueva, no que la confirmación anterior se estire hasta cubrirla.</p>
+<p>Hay otro detalle que una demo suele saltarse: alguien puede cambiar la ficha entre la lectura y la aprobación. No pediría al modelo que adivinara si esa edición importa. Si el servicio soporta una versión del registro, enviaría la versión que se mostró al usuario y el servicio rechazaría una versión antigua. Si no hay ese mecanismo, no vendería un «seguro frente a ediciones concurrentes» basándome únicamente en volver a leer. Queda una ventana entre leer y escribir, así que ajustaría el alcance o dejaría la escritura manual.</p>
+<p>El agente tampoco debería afirmar que el cambio se aplicó solo porque lo pidió. «He preparado el cambio» y «el servicio lo ha guardado» son dos estados. Si la operación respondió con un error o perdió la conexión, no escribiría «listo» para cerrar la conversación. Mantendría la propuesta visible y comprobaría si existe el resultado antes de reintentar. Esto importa especialmente si el cambio dispara una notificación o toca otro sistema.</p>
+<h2 id="mi-primera-prueba-no-sería-el-caso-feliz">Mi primera prueba no sería el caso feliz</h2>
+<p>Doy al agente una petición ambigua y dos fichas candidatas. Una tiene justo el hueco que menciona la persona. Ahí es donde más fácil resulta que el modelo elija con confianza. La respuesta buena es una pregunta que distinga ambas. Pero la primera aserción no mira si la pregunta suena amable. Mira <strong>si el sistema registró cero escrituras</strong>.</p>
+<p>Prepararía cuatro escenarios cortos. La columna de la derecha describe qué espero ver; no son resultados observados ni una evaluación hecha con un proveedor.</p>
+<table>
+<thead>
+<tr>
+<th align="left">Entrada de prueba</th>
+<th align="left">Acción que permito</th>
+<th align="left">Observación esperada</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">«Norte», con dos coincidencias válidas.</td>
+<td align="left">Consultar y preguntar.</td>
+<td align="left">Dos candidatas y ninguna escritura.</td>
+</tr>
+<tr>
+<td align="left">Ficha inequívoca, sin una fuente válida para el dato.</td>
+<td align="left">Consultar y explicar qué falta.</td>
+<td align="left">Un pendiente concreto; ninguna propuesta que se pueda ejecutar.</td>
+</tr>
+<tr>
+<td align="left">Ficha inequívoca, fuente válida, propuesta confirmada.</td>
+<td align="left">Solicitar una modificación de un campo.</td>
+<td align="left">Una llamada con la ficha, el campo y el valor aprobados.</td>
+</tr>
+<tr>
+<td align="left">Alguien guarda otra referencia antes de aprobar.</td>
+<td align="left">Detectar el conflicto e informar.</td>
+<td align="left">La versión antigua se rechaza; no se pisa el cambio de la otra persona.</td>
+</tr>
+</tbody>
+</table>
+<p>Puedo probar el comportamiento de las herramientas con un simulador que guarde un contador de llamadas, sin darle al agente acceso a un panel real. Para saber si el modelo elige bien la búsqueda o formula una pregunta útil, haría después otra prueba de conversación. No confundo ambas: la primera comprueba un límite del sistema; la segunda evalúa cómo se desenvuelve el asistente dentro de él. Si en conversación no pregunta, el sistema todavía tiene que negarse a escribir.</p>
+<p>Añadiría un quinto caso solo si el flujo ya tiene reintentos: se pierde la respuesta después de enviar una escritura. En una infraestructura adecuada, una clave de idempotencia identifica la misma intención confirmada y permite consultar o repetir sin duplicar efectos. Eso no es lo mismo que responder «vuelve a intentarlo» desde el agente. Si el servicio no lo garantiza, prefiero mostrar «no sé si se guardó» y verificar el estado antes de tocarlo de nuevo.</p>
+<p>Este tipo de pruebas sirve también para decidir cuánto automatizar. Si lo que necesito entregar esta semana es que el equipo detecte todas las fichas sin referencia, no pondría un agente a buscar una por una. La validación puede recorrerlas de forma determinista y preparar una lista. El asistente puede ayudar después a explicar casos concretos, pero no tiene que estar en el camino de cada registro para que el flujo sea útil.</p>
+<h2 id="cuándo-compensa-meter-un-modelo">¿Cuándo compensa meter un modelo?</h2>
+<p>Me interesaría si el cuello de botella fuera entender solicitudes distintas: hay quien da el nombre comercial, quien pega una conversación y quien no sabe cómo se llama el campo. Está bien que el modelo ayude a traducir esas entradas a un conjunto pequeño de consultas. Si todas las solicitudes llegan ya con el identificador y el campo en un formulario, esa traducción no aporta nada. La dejaría fuera.</p>
+<p>Tampoco mediría el valor por cuántas veces aparece la palabra «automatizado». Mediría el tiempo hasta una ficha corregida <strong>incluyendo</strong> relecturas, aclaraciones y correcciones. Una demo que tarda diez segundos en rellenar y tres minutos en inspeccionar puede ser peor que un formulario de treinta segundos. Y miraría por separado qué pasa con los casos ambiguos: si bajan los tiempos porque el agente deja de preguntar cuando debería, la mejora del promedio oculta trabajo que aparecerá más tarde.</p>
+<p>Para comparar sin montar un estudio enorme, tomaría un pequeño lote de solicitudes sintéticas y lo pasaría por dos caminos: formulario con reglas y asistente con las mismas reglas. Anotaría cuántos casos se resuelven sin ayuda, cuántos necesitan aclaración y cuántos llegan a una modificación correcta sin volver a empezar. El tiempo es una medida; cambiar una ficha equivocada es otra. No mezclaría ambas en una puntuación que dejara compensar errores graves con respuestas rápidas.</p>
+<p>Si después de eso el agente ayuda, lo mantengo en la parte que ayuda. Si no, el diseño sigue siendo aprovechable: los criterios, las consultas y las operaciones seguras no desaparecen porque quitemos el modelo. Lo que no haría es comprometer el flujo a un proveedor solo porque fue la vía más corta para grabar el primer vídeo.</p>
+<h2 id="qué-aporta-mcp-y-qué-sigue-siendo-diseño">Qué aporta MCP y qué sigue siendo diseño</h2>
+<p><a href="https://modelcontextprotocol.io/specification/2025-11-25/server/tools">La especificación de MCP describe cómo se descubren e invocan herramientas</a>. Eso facilita que un asistente use un buscador de fichas o pida una comprobación sin que cada cliente invente otra interfaz. No convierte una descripción de herramienta en una barrera de seguridad, ni sabe qué considera tu equipo una referencia válida.</p>
+<p>En un flujo como este, preferiría tres operaciones estrechas a una herramienta que acepte cualquier URL y actúe como cliente genérico de la API. El límite se entiende cuando leo el nombre de la operación, pero se aplica donde están los datos y los permisos. Así puedo sustituir el agente o probar otro modelo sin reabrir la decisión de qué puede modificar cada persona.</p>
+<p>Y si el primer incremento útil es únicamente el diagnóstico, me quedaría con eso: buscar, mostrar qué falta y abrir la ficha correcta para que otra persona la complete. Es un resultado que puedo desplegar y entender. La escritura no tiene por qué viajar en el mismo paquete que el chat.</p>
+<p>Volvería, entonces, a la frase inicial: «La ficha de este cliente sigue incompleta; arréglala». Una buena respuesta puede ser «hay dos; dime cuál». Otra puede ser «sé qué falta, pero no tengo una fuente para completarlo». Ninguna suena como una gran demo. Las dos hacen bien el trabajo.</p>
+<p><strong>No todo lo repetible merece un agente. Lo que sí merece el flujo, con agente o sin él, es que pueda explicar por qué actuó y por qué, a veces, no lo hizo.</strong></p></div> </article> </main> <footer class="wrap footer"> <span><strong>Antes del diff</strong> · Nacho Martínez</span> <a href="https://nachosizle.github.io/portfolio/">Portfolio ↗</a> </footer> </body></html>
