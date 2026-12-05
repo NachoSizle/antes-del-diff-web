@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+<title>Dos entradas, una regla</title>
+<desc>El panel aporta la ficha directamente. El mensaje ambiguo pasa antes por una consulta y una aclaración. Ambos recorridos terminan llegando a la comprobación.</desc>
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#2545b0" stroke-opacity=".12"/></pattern><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto" viewBox="0 0 7 6"><path d="M1 1L5 3 1 5" fill="none" stroke="#213db5" stroke-width="1.3"/></marker></defs>
+<path fill="#faf6e9" d="M0 0h960v540H0z"/><path fill="url(#grid)" d="M25 25h910v490H25z"/><path fill="none" stroke="#213db5" d="M25 25h910v490H25z"/>
+<g fill="#213db5" font-family="system-ui, sans-serif">
+<text x="54" y="69" font-size="17" font-weight="800" letter-spacing="3">CUADERNO 01 · LA ENTRADA</text>
+<text x="52" y="132" font-size="55" font-weight="850">Dos entradas, una regla.</text>
+<text x="55" y="195" font-size="20" font-weight="800" letter-spacing="1">A / YA SÉ LA FICHA</text>
+<text x="55" y="355" font-size="20" font-weight="800" letter-spacing="1">B / SOLO TENGO UN MENSAJE</text>
+</g>
+<path d="M64 216h253v80H64z" fill="#213db5"/><path d="M56 207h253v80H56z" fill="#faf6e9" stroke="#213db5" stroke-width="2"/>
+<path d="M64 376h253v80H64z" fill="#213db5"/><path d="M56 367h253v80H56z" fill="#faf6e9" stroke="#213db5" stroke-width="2"/>
+<path d="M333 248h321m-321 159h66m205 0h31v-72h19" fill="none" stroke="#213db5" stroke-width="4" marker-end="url(#arrow)"/>
+<path d="M412 377h181v60H412z" fill="#ee887a" stroke="#213db5" stroke-width="2" transform="rotate(-3 502 407)"/>
+<path d="M684 230h214v149H684z" fill="#213db5"/><path d="M675 221h214v149H675z" fill="#f3ed6d" stroke="#213db5" stroke-width="2"/>
+<path d="m741 308 18 18 45-45" fill="none" stroke="#213db5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#213db5" font-family="system-ui, sans-serif" font-weight="750">
+<text x="76" y="256" font-size="32">Ficha F-104</text><text x="76" y="416" font-size="32">«Norte»</text>
+<text x="434" y="415" font-size="24">¿Cuál de las dos?</text><text x="694" y="265" font-size="25">Comprobar ficha</text>
+</g>
+<text x="56" y="485" fill="#213db5" font-family="monospace" font-size="18">El modelo solo ocupa el tramo ambiguo.</text>
+</svg>

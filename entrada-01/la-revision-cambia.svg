@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+<title>La revisión cambia antes de aprobar</title>
+<desc>Tres momentos: se prepara una propuesta para la revisión 17, otra persona guarda la revisión 18 y el guardado de la propuesta antigua se rechaza.</desc>
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#2545b0" stroke-opacity=".12"/></pattern></defs>
+<path fill="#faf6e9" d="M0 0h960v540H0z"/><path fill="url(#grid)" d="M25 25h910v490H25z"/><path fill="none" stroke="#213db5" d="M25 25h910v490H25z"/>
+<g fill="#213db5" font-family="system-ui, sans-serif"><text x="54" y="69" font-size="17" font-weight="800" letter-spacing="3">CUADERNO 01 · EL GUARDADO</text><text x="52" y="132" font-size="55" font-weight="850">El «sí» llega tarde.</text></g>
+<path d="M149 222h655" fill="none" stroke="#213db5" stroke-width="4" stroke-dasharray="7 7"/>
+<g fill="#213db5"><circle cx="185" cy="222" r="13"/><circle cx="475" cy="222" r="13"/><circle cx="766" cy="222" r="13"/></g>
+<g stroke="#213db5" stroke-width="2"><path d="M185 236v29m290-29v29m291-29v29"/><path d="M61 275h248v131H61z" fill="#faf6e9"/><path d="M351 275h248v131H351z" fill="#f3ed6d"/><path d="M642 275h248v131H642z" fill="#ee887a"/></g>
+<g fill="#213db5" text-anchor="middle" font-family="system-ui, sans-serif">
+<g font-size="20" font-weight="800" letter-spacing="1"><text x="185" y="200">01 · PROPUESTA</text><text x="475" y="200">02 · OTRA EDICIÓN</text><text x="766" y="200">03 · APROBACIÓN</text></g>
+<g font-size="43" font-weight="900"><text x="185" y="332">Rev. 17</text><text x="475" y="332">Rev. 18</text><text x="766" y="332">No guarda</text></g>
+<g font-size="20" font-weight="650"><text x="185" y="371">Se prepara P-18.</text><text x="475" y="371">Inés edita la ficha.</text><text x="766" y="371">P-18 ya no está vigente.</text></g>
+</g>
+<path d="M60 440h830" stroke="#213db5"/><text x="61" y="477" fill="#213db5" font-family="monospace" font-size="18">Resultado: la edición de Inés permanece intacta.</text>
+</svg>
